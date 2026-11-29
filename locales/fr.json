@@ -4,6 +4,7 @@
   "zone_missing_alert": "⚠️ La page a changé : la zone d'inscription est introuvable.\nVérifie manuellement : {target_url}",
   "monitoring_failure_alert": "⚠️ Surveillance en difficulté : {failure_count} échecs consécutifs.\nVérifie la connexion et l'ordinateur qui fait tourner l'avertisseur.",
   "monitoring_recovered": "✅ Surveillance rétablie.",
+  "alive_notice": "💚 Avertisseur toujours actif.\nDernier cycle terminé il y a {last_cycle_age_seconds} s.",
   "monitoring_stalled_alert": "⚠️ Surveillance bloquée : aucun cycle terminé depuis {stalled_minutes} minutes.\nFerme la fenêtre de l'avertisseur et relance-le.",
   "baseline_failure_alert": "⚠️ Démarrage impossible : aucun marqueur « inscriptions closes » trouvé.\nSoit les inscriptions sont déjà ouvertes, soit la page a changé.\nVérifie : {target_url}"
 }

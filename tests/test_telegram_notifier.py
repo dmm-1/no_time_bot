@@ -33,6 +33,12 @@ class TelegramNotifierTests(unittest.TestCase):
         sent_request = fake_urlopen.call_args.args[0]
         self.assertEqual(json.loads(sent_request.data), {"chat_id": "42", "text": "hello"})
 
+    def test_silent_message_asks_telegram_for_no_sound(self):
+        with mock.patch("urllib.request.urlopen", return_value=build_response({"ok": True})) as fake_urlopen:
+            self.notifier.send_text("quiet", silent=True)
+        sent_fields = json.loads(fake_urlopen.call_args.args[0].data)
+        self.assertTrue(sent_fields["disable_notification"])
+
     def test_long_message_is_truncated(self):
         with mock.patch("urllib.request.urlopen", return_value=build_response({"ok": True})) as fake_urlopen:
             self.notifier.send_text("x" * (TELEGRAM_MAXIMUM_MESSAGE_LENGTH + 100))

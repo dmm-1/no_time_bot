@@ -76,3 +76,7 @@ journalctl -u registration-watcher -f       # une ligne « Cycle finished » par
 ```
 3. Mise à jour du code : `cd /opt/registration-watcher && git pull --ff-only && systemctl restart registration-watcher`.
 4. Sécurité : aucun port entrant à ouvrir (le service ne fait que des connexions sortantes) ; secrets dans `/etc/registration-watcher.env` (600, root) ; service non privilégié et durci (`deploy/registration-watcher.service`) ; connexion SSH par clés uniquement (défaut Google Cloud).
+
+## Message « toujours actif » et démarrage automatique
+- Toutes les 6 h (réglable : `ALIVE_NOTICE_INTERVAL_HOURS`, 1 à 24), un message Telegram **silencieux** « 💚 Avertisseur toujours actif » est envoyé. **Si ce message n'arrive plus, le PC ou le watcher est à l'arrêt** : relance-le.
+- Windows : une tâche planifiée `RegistrationWatcher` relance le watcher à chaque ouverture de session (voir la procédure PowerShell donnée dans la conversation). Une seule instance à la fois.

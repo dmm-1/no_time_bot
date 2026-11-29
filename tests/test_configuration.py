@@ -19,6 +19,15 @@ class ConfigurationTests(unittest.TestCase):
         self.assertEqual(configuration.target_url, DEFAULT_TARGET_URL)
         self.assertEqual(configuration.poll_interval_seconds, DEFAULT_POLL_INTERVAL_SECONDS)
 
+    def test_alive_notice_interval_default_edges_and_errors(self):
+        self.assertEqual(build_configuration(VALID_SETTINGS).alive_notice_interval_seconds, 6 * 3600)
+        for edge_value, expected_seconds in (("1", 3600), ("24", 24 * 3600)):
+            settings = {**VALID_SETTINGS, "ALIVE_NOTICE_INTERVAL_HOURS": edge_value}
+            self.assertEqual(build_configuration(settings).alive_notice_interval_seconds, expected_seconds)
+        for bad_value in ("0", "25", "abc", ""):
+            with self.assertRaises(ConfigurationError):
+                build_configuration({**VALID_SETTINGS, "ALIVE_NOTICE_INTERVAL_HOURS": bad_value})
+
     def test_token_never_appears_in_repr(self):
         self.assertNotIn("secret-token-value", repr(build_configuration(VALID_SETTINGS)))
 

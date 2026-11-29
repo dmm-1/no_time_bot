@@ -17,6 +17,7 @@ from registration_watcher.constants import (
     JSON_CONTENT_TYPE,
     TELEGRAM_API_BASE_URL,
     TELEGRAM_FIELD_CHAT_IDENTIFIER,
+    TELEGRAM_FIELD_DISABLE_NOTIFICATION,
     TELEGRAM_FIELD_OK,
     TELEGRAM_FIELD_TEXT,
     TELEGRAM_MAXIMUM_MESSAGE_LENGTH,
@@ -32,8 +33,8 @@ LOGGER = logging.getLogger(__name__)
 
 
 class Notifier(Protocol):
-    def send_text(self, message_text: str) -> None:
-        """Deliver a text alert or raise NotificationError."""
+    def send_text(self, message_text: str, silent: bool = False) -> None:
+        """Deliver a text message or raise NotificationError. A silent message makes no sound."""
 
 
 class TelegramNotifier:
@@ -43,15 +44,16 @@ class TelegramNotifier:
         self._send_message_url = f"{TELEGRAM_API_BASE_URL}/bot{bot_token}/{TELEGRAM_SEND_METHOD_PATH}"
         self._chat_identifier = chat_identifier
 
-    def send_text(self, message_text: str) -> None:
+    def send_text(self, message_text: str, silent: bool = False) -> None:
         if not isinstance(message_text, str) or not message_text.strip():
             raise NotificationError("Cannot send an empty message.")
-        request_body = json.dumps(
-            {
-                TELEGRAM_FIELD_CHAT_IDENTIFIER: self._chat_identifier,
-                TELEGRAM_FIELD_TEXT: message_text[:TELEGRAM_MAXIMUM_MESSAGE_LENGTH],
-            }
-        ).encode(TEXT_ENCODING)
+        request_fields = {
+            TELEGRAM_FIELD_CHAT_IDENTIFIER: self._chat_identifier,
+            TELEGRAM_FIELD_TEXT: message_text[:TELEGRAM_MAXIMUM_MESSAGE_LENGTH],
+        }
+        if silent:
+            request_fields[TELEGRAM_FIELD_DISABLE_NOTIFICATION] = True
+        request_body = json.dumps(request_fields).encode(TEXT_ENCODING)
         http_request = urllib.request.Request(
             self._send_message_url,
             data=request_body,

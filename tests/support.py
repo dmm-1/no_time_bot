@@ -53,10 +53,12 @@ class RecordingNotifier:
 
     def __init__(self, failures_before_success: int = 0) -> None:
         self.sent_messages: list[str] = []
+        self.silent_flags: list[bool] = []
         self._remaining_failures = failures_before_success
 
-    def send_text(self, message_text: str) -> None:
+    def send_text(self, message_text: str, silent: bool = False) -> None:
         if self._remaining_failures > 0:
             self._remaining_failures -= 1
             raise NotificationError("Simulated delivery failure.")
         self.sent_messages.append(message_text)
+        self.silent_flags.append(silent)

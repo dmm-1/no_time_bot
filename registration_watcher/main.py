@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import Optional, Sequence
 
 from registration_watcher import constants
+from registration_watcher.alive_notice import AliveNoticeSender
 from registration_watcher.configuration import (
     WatcherConfiguration,
     build_configuration,
@@ -92,6 +93,9 @@ def _run_watcher(configuration: WatcherConfiguration, page_fetcher: PageFetcher)
         # The heartbeat is created once here and shared by injection (SSOT).
         heartbeat = CycleHeartbeat()
         StallWatchdog(heartbeat, notifier, message_catalog, stop_event).start()
+        AliveNoticeSender(
+            heartbeat, notifier, message_catalog, stop_event, configuration.alive_notice_interval_seconds
+        ).start()
         run_monitoring_loop(watcher, configuration.poll_interval_seconds, stop_event, heartbeat)
     except KeyboardInterrupt:
         LOGGER.info("Stopped by the user.")

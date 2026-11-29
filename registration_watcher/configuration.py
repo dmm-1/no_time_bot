@@ -21,6 +21,7 @@ class WatcherConfiguration:
     log_file_path: Path
     language_code: str
     user_agent: str
+    alive_notice_interval_seconds: int
 
 
 def read_environment_file(environment_file_path: Path) -> dict[str, str]:
@@ -74,6 +75,7 @@ def build_configuration(
         ),
         language_code=environment.get(constants.ENVIRONMENT_LANGUAGE_CODE, constants.DEFAULT_LANGUAGE_CODE),
         user_agent=constants.DEFAULT_USER_AGENT,
+        alive_notice_interval_seconds=_parse_alive_notice_interval(environment),
     )
 
 
@@ -92,3 +94,25 @@ def _parse_poll_interval(environment: Mapping[str, str]) -> int:
             f"The poll interval must be at least {constants.MINIMUM_POLL_INTERVAL_SECONDS} seconds."
         )
     return interval_seconds
+
+
+def _parse_alive_notice_interval(environment: Mapping[str, str]) -> int:
+    raw_hours = environment.get(
+        constants.ENVIRONMENT_ALIVE_NOTICE_INTERVAL_HOURS,
+        str(constants.DEFAULT_ALIVE_NOTICE_INTERVAL_HOURS),
+    )
+    try:
+        interval_hours = int(raw_hours)
+    except ValueError as parse_error:
+        raise ConfigurationError("The alive notice interval must be a whole number of hours.") from parse_error
+    is_in_range = (
+        constants.MINIMUM_ALIVE_NOTICE_INTERVAL_HOURS
+        <= interval_hours
+        <= constants.MAXIMUM_ALIVE_NOTICE_INTERVAL_HOURS
+    )
+    if not is_in_range:
+        raise ConfigurationError(
+            f"The alive notice interval must be between {constants.MINIMUM_ALIVE_NOTICE_INTERVAL_HOURS} "
+            f"and {constants.MAXIMUM_ALIVE_NOTICE_INTERVAL_HOURS} hours."
+        )
+    return interval_hours * constants.SECONDS_PER_HOUR
