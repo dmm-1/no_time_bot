@@ -1,0 +1,2 @@
+# Needed to render the JavaScript page in a headless browser (the site is a single-page app).
+playwright>=1.48,<2.0

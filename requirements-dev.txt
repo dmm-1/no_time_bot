@@ -1,0 +1,2 @@
+# Optional: vulnerability check of the dependencies (run `pip-audit` before each install).
+pip-audit>=2.7
