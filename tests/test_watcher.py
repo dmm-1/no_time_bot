@@ -13,6 +13,7 @@ from tests.support import (
     build_closed_page_text,
     build_open_page_text,
     build_page_without_zone_text,
+    build_zone_without_markers_text,
     load_real_message_catalog,
 )
 
@@ -36,7 +37,7 @@ class RegistrationWatcherTests(unittest.TestCase):
         watcher.run_cycle()
         self.assertEqual(len(notifier.sent_messages), 1)
         self.assertIn("Avertisseur actif", notifier.sent_messages[0])
-        self.assertIn("cloture", state_owner.current_state.baseline_markers)
+        self.assertIn("bientot", state_owner.current_state.baseline_markers)
 
     def test_unchanged_page_sends_nothing_more(self):
         watcher, notifier, _ = self.build_watcher([build_closed_page_text()] * 3)
@@ -67,7 +68,7 @@ class RegistrationWatcherTests(unittest.TestCase):
         self.assertIn("OUVERTES", notifier.sent_messages[1])
 
     def test_baseline_without_markers_is_fatal_and_warns_the_user(self):
-        watcher, notifier, _ = self.build_watcher([build_open_page_text()])
+        watcher, notifier, _ = self.build_watcher([build_zone_without_markers_text()])
         with self.assertRaises(BaselineError):
             watcher.run_cycle()
         self.assertIn("Démarrage impossible", notifier.sent_messages[0])

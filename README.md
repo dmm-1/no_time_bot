@@ -80,3 +80,8 @@ journalctl -u registration-watcher -f       # une ligne « Cycle finished » par
 ## Message « toujours actif » et démarrage automatique
 - Toutes les 6 h (réglable : `ALIVE_NOTICE_INTERVAL_HOURS`, 1 à 24), un message Telegram **silencieux** « 💚 Avertisseur toujours actif » est envoyé. **Si ce message n'arrive plus, le PC ou le watcher est à l'arrêt** : relance-le.
 - Windows : une tâche planifiée `RegistrationWatcher` relance le watcher à chaque ouverture de session (voir la procédure PowerShell donnée dans la conversation). Une seule instance à la fois.
+
+## Heure d'ouverture annoncée (optionnel mais recommandé)
+Dans `.env`, ajoute l'heure annoncée **avec son décalage UTC** (Dakar = UTC+0, sans heure d'été) :
+`OPENING_TIME=2026-11-30T09:00:00+00:00`
+Effets : un rappel Telegram **30 min** puis **5 min** avant, et une vérification **toutes les 15 s** de 5 min avant à 30 min après l'heure annoncée (toutes les 60 s le reste du temps).

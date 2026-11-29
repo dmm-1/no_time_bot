@@ -8,7 +8,7 @@ class DiagnosticReportTests(unittest.TestCase):
     def test_report_shows_zone_and_markers(self):
         report_text = build_diagnostic_report(build_closed_page_text())
         self.assertIn("Registration zone found: True", report_text)
-        self.assertIn("cloture", report_text)
+        self.assertIn("bientot", report_text)
 
     def test_report_for_missing_zone_still_shows_page_text(self):
         report_text = build_diagnostic_report(build_page_without_zone_text())

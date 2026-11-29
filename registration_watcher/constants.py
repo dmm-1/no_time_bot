@@ -10,10 +10,21 @@ ZONE_ANCHOR_TEXT = "choisissez votre inscription"
 ZONE_WAIT_TEXT = "choisissez votre"
 ZONE_LENGTH_IN_CHARACTERS = 1500
 
-# Markers shown while registrations are closed or full. Normalized form.
-# Each one must be unique to one place on the page, so that a single change is never hidden
-# by another copy of the same words.
-TRACKED_MARKERS = ("cloture", "toutes les places sont prises", "sont terminees", "le ctf est complet")
+# Phrases of every known "not open yet / closed / full" state. Normalized form.
+# After each change the watcher keeps the markers still present as its new reference, so this
+# list must cover all the states the page can pass through. A marker counts as gone only when
+# ALL of its occurrences in the registration zone are gone.
+TRACKED_MARKERS = (
+    "bientot",
+    "ouverture prochaine",
+    "ouverture lundi 30 novembre",
+    "ouvriront prochainement",
+    "inscriptions closes",
+    "cloture",
+    "sont terminees",
+    "complet",
+    "toutes les places sont prises",
+)
 MARKER_LIST_SEPARATOR = ", "
 
 # --- Timing and thresholds --------------------------------------------------
@@ -42,6 +53,15 @@ PAGE_BODY_SELECTOR = "body"
 PAGE_LOAD_STATE = "domcontentloaded"
 ROUTE_MATCH_ALL = "**/*"
 BLOCKED_RESOURCE_TYPES = frozenset({"image", "font", "media"})
+
+# --- Opening time (optional): faster checks and reminders around the announced opening ---
+ENVIRONMENT_OPENING_TIME = "OPENING_TIME"
+FAST_POLL_INTERVAL_SECONDS = 15
+FAST_WINDOW_BEFORE_OPENING_SECONDS = 300
+FAST_WINDOW_AFTER_OPENING_SECONDS = 1800
+OPENING_REMINDER_LEAD_MINUTES = (30, 5)
+OPENING_REMINDER_CHECK_INTERVAL_SECONDS = 15
+OPENING_TIME_DISPLAY_FORMAT = "%d/%m à %H:%M"
 
 # --- Telegram ---------------------------------------------------------------
 TELEGRAM_API_BASE_URL = "https://api.telegram.org"
@@ -92,6 +112,7 @@ MESSAGE_MONITORING_RECOVERED = "monitoring_recovered"
 MESSAGE_BASELINE_FAILURE_ALERT = "baseline_failure_alert"
 MESSAGE_MONITORING_STALLED_ALERT = "monitoring_stalled_alert"
 MESSAGE_ALIVE_NOTICE = "alive_notice"
+MESSAGE_OPENING_REMINDER = "opening_reminder"
 REQUIRED_MESSAGE_KEYS = frozenset(
     {
         MESSAGE_STARTUP,
@@ -102,6 +123,7 @@ REQUIRED_MESSAGE_KEYS = frozenset(
         MESSAGE_BASELINE_FAILURE_ALERT,
         MESSAGE_MONITORING_STALLED_ALERT,
         MESSAGE_ALIVE_NOTICE,
+        MESSAGE_OPENING_REMINDER,
     }
 )
 

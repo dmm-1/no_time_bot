@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from datetime import datetime
 from pathlib import Path
 from typing import Mapping, Optional
 
@@ -22,6 +23,7 @@ class WatcherConfiguration:
     language_code: str
     user_agent: str
     alive_notice_interval_seconds: int
+    opening_time: Optional[datetime]
 
 
 def read_environment_file(environment_file_path: Path) -> dict[str, str]:
@@ -76,6 +78,7 @@ def build_configuration(
         language_code=environment.get(constants.ENVIRONMENT_LANGUAGE_CODE, constants.DEFAULT_LANGUAGE_CODE),
         user_agent=constants.DEFAULT_USER_AGENT,
         alive_notice_interval_seconds=_parse_alive_notice_interval(environment),
+        opening_time=_parse_opening_time(environment),
     )
 
 
@@ -116,3 +119,18 @@ def _parse_alive_notice_interval(environment: Mapping[str, str]) -> int:
             f"and {constants.MAXIMUM_ALIVE_NOTICE_INTERVAL_HOURS} hours."
         )
     return interval_hours * constants.SECONDS_PER_HOUR
+
+
+def _parse_opening_time(environment: Mapping[str, str]) -> Optional[datetime]:
+    raw_opening_time = environment.get(constants.ENVIRONMENT_OPENING_TIME, "").strip()
+    if not raw_opening_time:
+        return None
+    error_message = "OPENING_TIME must look like 2026-11-30T09:00:00+00:00 (date, time and UTC offset)."
+    try:
+        opening_time = datetime.fromisoformat(raw_opening_time)
+    except ValueError as parse_error:
+        raise ConfigurationError(error_message) from parse_error
+    # A time without offset would silently depend on the computer's clock zone.
+    if opening_time.utcoffset() is None:
+        raise ConfigurationError(error_message)
+    return opening_time

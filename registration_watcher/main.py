@@ -21,7 +21,9 @@ from registration_watcher.cycle_heartbeat import CycleHeartbeat
 from registration_watcher.diagnostic_report import build_diagnostic_report
 from registration_watcher.errors import BaselineError, ConfigurationError, PageFetchError, WatcherError
 from registration_watcher.messages import MessageCatalog
+from registration_watcher.opening_reminder import OpeningReminder
 from registration_watcher.page_fetcher import PageFetcher, PlaywrightPageFetcher
+from registration_watcher.poll_schedule import PollSchedule
 from registration_watcher.stall_watchdog import StallWatchdog
 from registration_watcher.state_owner import WatcherStateOwner
 from registration_watcher.telegram_notifier import TelegramNotifier
@@ -96,7 +98,9 @@ def _run_watcher(configuration: WatcherConfiguration, page_fetcher: PageFetcher)
         AliveNoticeSender(
             heartbeat, notifier, message_catalog, stop_event, configuration.alive_notice_interval_seconds
         ).start()
-        run_monitoring_loop(watcher, configuration.poll_interval_seconds, stop_event, heartbeat)
+        _start_opening_reminder_if_configured(configuration, notifier, message_catalog, stop_event)
+        poll_schedule = PollSchedule(configuration.poll_interval_seconds, configuration.opening_time)
+        run_monitoring_loop(watcher, poll_schedule, stop_event, heartbeat)
     except KeyboardInterrupt:
         LOGGER.info("Stopped by the user.")
         return constants.EXIT_CODE_SUCCESS
@@ -109,3 +113,15 @@ def _run_watcher(configuration: WatcherConfiguration, page_fetcher: PageFetcher)
     finally:
         stop_event.set()
     return constants.EXIT_CODE_SUCCESS
+
+
+def _start_opening_reminder_if_configured(
+    configuration: WatcherConfiguration,
+    notifier: TelegramNotifier,
+    message_catalog: MessageCatalog,
+    stop_event: threading.Event,
+) -> None:
+    if configuration.opening_time is None:
+        return
+    LOGGER.info("Opening time is %s: fast checks and reminders are active around it.", configuration.opening_time)
+    OpeningReminder(configuration.opening_time, notifier, message_catalog, stop_event).start()

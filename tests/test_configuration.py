@@ -28,6 +28,14 @@ class ConfigurationTests(unittest.TestCase):
             with self.assertRaises(ConfigurationError):
                 build_configuration({**VALID_SETTINGS, "ALIVE_NOTICE_INTERVAL_HOURS": bad_value})
 
+    def test_opening_time_absent_valid_and_invalid(self):
+        self.assertIsNone(build_configuration(VALID_SETTINGS).opening_time)
+        settings = {**VALID_SETTINGS, "OPENING_TIME": "2026-11-30T09:00:00+00:00"}
+        self.assertEqual(build_configuration(settings).opening_time.isoformat(), "2026-11-30T09:00:00+00:00")
+        for bad_value in ("2026-11-30T09:00:00", "tomorrow", "30/11/2026 9h"):
+            with self.assertRaises(ConfigurationError):
+                build_configuration({**VALID_SETTINGS, "OPENING_TIME": bad_value})
+
     def test_token_never_appears_in_repr(self):
         self.assertNotIn("secret-token-value", repr(build_configuration(VALID_SETTINGS)))
 

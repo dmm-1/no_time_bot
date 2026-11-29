@@ -13,18 +13,24 @@ TARGET_URL_FOR_TESTS = "https://example.test/register"
 
 def build_closed_page_text() -> str:
     return (
-        "Accueil Programme Choisissez votre inscription Thématiques "
-        "CLÔTURÉ Inscriptions closes Compétition CTF COMPLET "
-        "Inscriptions closes : toutes les places sont prises "
-        "Les inscriptions sont closes : le CTF est complet et les inscriptions aux thématiques sont terminées."
+        "Accueil Programme Choisissez votre inscription Thématiques BIENTÔT "
+        "IA, cryptographie, forensic. Ouverture lundi 30 novembre à 9 h "
+        "Compétition CTF COMPLET Une nuit de compétition. "
+        "Inscriptions closes : toutes les places sont prises"
     )
 
 
 def build_open_page_text() -> str:
     return (
         "Accueil Programme Choisissez votre inscription Thématiques "
-        "S'inscrire maintenant Compétition CTF COMPLET"
+        "OUVERT IA, cryptographie, forensic. S'inscrire maintenant "
+        "Compétition CTF COMPLET Une nuit de compétition. "
+        "Inscriptions closes : toutes les places sont prises"
     )
+
+
+def build_zone_without_markers_text() -> str:
+    return "Accueil Programme Choisissez votre inscription Thématiques OUVERT S'inscrire maintenant"
 
 
 def build_page_without_zone_text() -> str:
