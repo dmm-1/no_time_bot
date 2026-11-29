@@ -61,3 +61,18 @@ python -m unittest discover -s tests -t .
 Une ligne `Cycle finished in X seconds.` apparaît à chaque cycle : c'est le signe que le watcher vit.
 Si l'une des étapes `Fetching the page.` / `Sending a Telegram message.` n'est jamais suivie de sa fin,
 c'est là que ça bloque. Si aucun cycle ne se termine pendant 5 minutes, une alerte Telegram « Surveillance bloquée » est envoyée.
+
+## Déploiement sur un serveur (Debian 12, Google Cloud e2-micro « Always Free »)
+1. Crée la VM : e2-micro, région `us-central1`, **Debian 12**, disque **standard** 30 Go, pare-feu HTTP/HTTPS **décochés**.
+2. Ouvre le terminal « SSH » de la console, puis :
+```bash
+sudo -i
+apt-get update && apt-get install -y git
+git clone https://github.com/<compte>/<depot>.git /opt/registration-watcher
+bash /opt/registration-watcher/deploy/setup_server.sh
+nano /etc/registration-watcher.env          # token + chat id, enregistrer (Ctrl+O, Entrée, Ctrl+X)
+systemctl enable --now registration-watcher
+journalctl -u registration-watcher -f       # une ligne « Cycle finished » par minute
+```
+3. Mise à jour du code : `cd /opt/registration-watcher && git pull --ff-only && systemctl restart registration-watcher`.
+4. Sécurité : aucun port entrant à ouvrir (le service ne fait que des connexions sortantes) ; secrets dans `/etc/registration-watcher.env` (600, root) ; service non privilégié et durci (`deploy/registration-watcher.service`) ; connexion SSH par clés uniquement (défaut Google Cloud).

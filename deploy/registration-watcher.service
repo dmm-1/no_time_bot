@@ -1,0 +1,37 @@
+# Role: systemd unit that keeps the registration watcher running 24/7.
+[Unit]
+Description=Nuit du Hack Dakar registration watcher
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=registration-watcher
+Group=registration-watcher
+WorkingDirectory=/opt/registration-watcher
+# Secrets live in a root-only file; the service user cannot read it.
+EnvironmentFile=/etc/registration-watcher.env
+Environment=HOME=/var/lib/registration-watcher
+ExecStart=/opt/registration-watcher/.venv/bin/python -m registration_watcher
+
+# Restart after a crash, but NOT after exit code 1 (fatal start-up check) or 2 (bad settings):
+# restarting would send the same Telegram warning again and again.
+Restart=on-failure
+RestartSec=10
+RestartPreventExitStatus=1 2
+TimeoutStopSec=30
+
+# Writable folders (state and logs); everything else is read-only for the service.
+StateDirectory=registration-watcher
+LogsDirectory=registration-watcher
+
+# Basic hardening.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+
+[Install]
+WantedBy=multi-user.target
